@@ -8,7 +8,7 @@
 Refuses new logic in scripts that should be split or ported. It compares a change with the branch it lands on and exits
 1 when the change adds a new script that is really a tool, or puts new logic into a script that is already too long.
 
-Status: experimental. No release is tagged yet; [CHANGELOG.md](CHANGELOG.md) lists what changed.
+Status: experimental. The first release is tagged `v0.1.0`; [CHANGELOG.md](CHANGELOG.md) lists what changed.
 
 Documentation: <https://docs.evocaslab.com/growstop/>.
 
@@ -41,12 +41,12 @@ It reads tracked files as they are in the checkout, staged and unstaged edits in
 nothing refused, 1 something is, 2 the check could not be done. `--json` prints one document with
 `schema_version`, `findings` (`path`, `rule`, `why`), `excepted`, `notes` and `advice`; `growstop agent-help` describes it.
 
-As a [pre-commit](https://pre-commit.com) hook, with a commit of this repository as `rev`:
+As a [pre-commit](https://pre-commit.com) hook, pinned to the commit of a release:
 
 ```yaml
 repos:
   - repo: https://github.com/evocaslab/growstop
-    rev: <commit>
+    rev: 4eb73d6c6fc96637b72239deeca7c5901f523b12  # v0.1.0
     hooks:
       - id: growstop
 ```
