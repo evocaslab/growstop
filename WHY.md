@@ -21,7 +21,9 @@ new script files with 35,612 lines appeared next to them.
 
 ## Compared with
 
-Read on 2026-12-31 from each project's README and releases; the tools were not run.
+Checked on 2026-12-31.
+
+This comes from each project's README and releases; the tools were not run.
 
 | Tool | What it does better | What it does not do of this job | Pick it instead when |
 | --- | --- | --- | --- |
