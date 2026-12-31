@@ -10,6 +10,8 @@ Refuses new logic in scripts that should be split or ported. It compares a chang
 
 Status: experimental. No release is tagged yet; [CHANGELOG.md](CHANGELOG.md) lists what changed.
 
+Documentation: <https://docs.evocaslab.com/growstop/>.
+
 Why this tool exists and when to use another: [WHY.md](WHY.md).
 
 ## In plain words

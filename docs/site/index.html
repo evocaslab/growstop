@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+  <link rel="canonical" href="https://docs.evocaslab.com/growstop/">
+  <title>growstop: no new logic in scripts that should be split</title>
+  <meta name="description" content="Refuses new logic in scripts that should be split or ported.">
+  <style>
+    :root { color-scheme: light dark; --paper: #F5F8F6; --ink: #13201B; --primary: #9A3412; }
+    @media (prefers-color-scheme: dark) { :root { --paper: #0F1714; --ink: #E6EFEB; --primary: #FDBA74; } }
+    body { background: var(--paper); color: var(--ink); font: 1rem/1.6 system-ui, sans-serif;
+           max-width: 42rem; margin: 3rem auto; padding: 0 1rem; }
+    a { color: var(--primary); }
+    pre { overflow-x: auto; padding: 0.75rem; border: 1px solid; border-radius: 0.5rem; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>growstop</h1>
+  <p>Refuses new logic in scripts that should be split or ported. It compares a change with the branch it lands on.</p>
+  <h2>In plain words</h2>
+  <p>Small helper scripts tend to turn into big programs that nobody tests. This is a check for the moment a change is
+    about to land. You may fix a bug in an old script, call another tool from it, or move a part of it into its own
+    file. You may not keep building on it.</p>
+  <h2>Install</h2>
+  <pre><code>cargo install --locked --git https://github.com/evocaslab/growstop evocaslab-growstop</code></pre>
+  <h2>First run</h2>
+  <pre><code>growstop check --base origin/main</code></pre>
+  <p>Exit code 0: nothing refused. 1: something is, with the file, the number of new lines and what to do instead.
+    2: the check could not be done.</p>
+  <p><a href="https://github.com/evocaslab/growstop">Source, documentation and comparison with other tools</a></p>
+</main>
+</body>
+</html>

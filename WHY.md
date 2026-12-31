@@ -21,13 +21,15 @@ new script files with 35,612 lines appeared next to them.
 
 ## Compared with
 
-Read on 2026-12-31 from each project's README and releases; the tools were not run.
+Checked on 2026-12-31.
 
-| Tool | What it does better | What it does not do of this job | Pick it instead when |
-| --- | --- | --- | --- |
-| [loq](https://github.com/jakekaplan/loq) (Rust, MIT, 0.2.0) | Works with no configuration, token budgets for prompt files, `tighten` lowers the limits as files shrink, installs from PyPI and crates.io. | Counts the lines of a file, so logic swapped in at the same length passes, and a new script under the limit is fine. | a line limit is what you want |
-| [sloc-guard](https://github.com/doraemonkeys/sloc-guard) (Rust, Apache-2.0, 0.7.0) | Counts code lines per language, folder rules, `--suggest` names functions to split out, SARIF, HTML reports and trends. | The same: it limits the size of files and folders, not what a change adds to them. | you want size rules, reports and trends for a whole codebase |
-| [flake8-file-length](https://pypi.org/project/flake8-file-length/) | Runs inside flake8. | Python only, one limit for every file. | flake8 already runs and one limit is enough |
+This comes from each project's README and releases; the tools were not run.
+
+| Tool | What it does better | What it does not do of this job | Pick it instead when | Checked on |
+| --- | --- | --- | --- | --- |
+| [loq](https://github.com/jakekaplan/loq) (Rust, MIT, 0.2.0) | Works with no configuration, token budgets for prompt files, `tighten` lowers the limits as files shrink, installs from PyPI and crates.io. | Counts the lines of a file, so logic swapped in at the same length passes, and a new script under the limit is fine. | a line limit is what you want | 2026-12-31 |
+| [sloc-guard](https://github.com/doraemonkeys/sloc-guard) (Rust, Apache-2.0, 0.7.0) | Counts code lines per language, folder rules, `--suggest` names functions to split out, SARIF, HTML reports and trends. | The same: it limits the size of files and folders, not what a change adds to them. | you want size rules, reports and trends for a whole codebase | 2026-12-31 |
+| [flake8-file-length](https://pypi.org/project/flake8-file-length/) | Runs inside flake8. | Python only, one limit for every file. | flake8 already runs and one limit is enough | 2026-12-31 |
 
 ## Why it works this way
 
