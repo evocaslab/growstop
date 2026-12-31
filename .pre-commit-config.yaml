@@ -1,0 +1,32 @@
+# The repo's gate is `just q-check`; the commit hooks only keep text files tidy.
+repos:
+- repo: builtin
+  hooks:
+    - id: trailing-whitespace
+    - id: end-of-file-fixer
+- repo: https://github.com/evocaslab/dossier
+  # The generated README badges match the repo.
+  rev: v0.10.0
+  hooks:
+    - id: dossier
+      args: [readme-current]
+- repo: local
+  hooks:
+    - id: no-backlog-files
+      # Items live in the backlog hub: no docs/backlog item file in a commit.
+      name: no backlog item files
+      entry: tierline backlog-files
+      language: python
+      additional_dependencies: ["evocaslab-tierline==0.5.0"]
+      files: ^docs/backlog/B-[^/]*\.md$
+
+- repo: local
+  hooks:
+  - id: dev-flow
+    # The rules of dev-flow.toml and the "Development flow" lines of AGENTS.md (HQ practices/dev-flow.md).
+    name: dev-flow
+    entry: tierline check
+    language: python
+    additional_dependencies: ["evocaslab-tierline==0.5.0"]
+    pass_filenames: false
+    always_run: true

@@ -1,0 +1,6 @@
+# Findings the scan reports that are correct code here, with the reason. See `ommascan` for the format.
+
+[[ignore]]
+paths = ["src/git.rs"]
+rules = ["rust-fs-dynamic-path"]
+reason = "A local read-only checker: it opens the checkout its own user names and the files git lists in it, and never follows a symlink"

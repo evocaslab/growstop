@@ -1,0 +1,16 @@
+# needs.yaml: what this repo needs, by context.
+# contexts: run | develop | test | ci | release.  level: required | optional.  Never a secret value.
+version: 1
+needs:
+  - {kind: tool, name: git, contexts: [run, develop, test, ci, release], level: required, why: growstop asks git what changed,
+     check: command, fix: install git}
+  - {kind: tool, name: cargo, pinned_by: rust-toolchain.toml, contexts: [develop, test, ci, release], level: required,
+     why: builds and tests the crate, check: command, fix: "install rustup from https://rustup.rs"}
+  - {kind: tool, name: just, min: "1.40", contexts: [develop, test, ci, release], level: required,
+     why: every command is a recipe, check: command, fix: "https://just.systems/man/en/packages.html"}
+  - {kind: tool, name: uv, contexts: [develop, ci], level: required, why: "runs zizmor, reuse, needs and the commit hooks",
+     check: command, fix: "https://docs.astral.sh/uv/getting-started/installation/"}
+  - {kind: tool, name: cargo-deny, contexts: [develop, ci], level: required, why: checks licences and advisories,
+     check: command, fix: cargo install --locked cargo-deny}
+  - {kind: network, hosts: [crates.io, pypi.org, github.com], contexts: [develop, test, ci], level: required,
+     why: dependencies and check tools are fetched on first use, check: none}

@@ -1,0 +1,59 @@
+[package]
+exclude = ["brand/", ".github/", "docs/architecture/"]
+name = "evocaslab-growstop"
+version = "0.1.0"
+edition = "2024"
+# MSRV: raising it is a breaking change for consumers, note it in CHANGELOG.md.
+rust-version = "1.99"
+description = "growstop: refuse new logic in scripts that should be split or ported"
+repository = "https://github.com/evocaslab/growstop"
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+keywords = ["git", "lint", "scripts", "refactoring", "cli"]
+categories = ["command-line-utilities", "development-tools"]
+# Delivery is a git tag; `cargo publish` is refused.
+publish = false
+
+# The package carries the owner prefix (registry names are global); code imports the short name.
+[lib]
+name = "growstop"
+
+[[bin]]
+name = "growstop"
+path = "src/main.rs"
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"
+
+[dependencies]
+# The command line (derive API).
+clap = { version = "4.6", features = ["derive"] }
+# Path patterns of the limits and the exceptions.
+globset = "0.4"
+# The day an exception ends.
+jiff = "0.2"
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+# `--format json`.
+serde_json = "1"
+toml = "1"
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints.rust]
+missing_docs = "deny"
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "deny", priority = -1 }
+
+# Less debug info in dev and test builds: line tables for our crate (backtraces keep file:line), none for
+# dependencies (HQ practices/rust-build-times.md).
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false

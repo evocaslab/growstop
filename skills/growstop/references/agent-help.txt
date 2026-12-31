@@ -1,0 +1,24 @@
+growstop agent-help: the contract for AI agents and scripts (schema_version 1)
+
+Commands
+  growstop check [--base REF] [--root DIR] [--json]
+                          compare the checkout DIR (default .) with REF (default origin/main); read-only
+  growstop agent-help     print this page
+
+Exit codes
+  0  nothing is refused
+  1  something is refused
+  2  usage error, or the check could not be done (no REF, broken growstop.toml, git failed); never a pass
+
+--json output of check (one object on stdout; with exit code 2 stdout is empty and stderr says why)
+  {"schema_version": 1,
+   "findings": [{"path": str, "rule": "new-kept"|"new-logic"|"size", "why": str}],
+   "excepted": [{"path": str, "reason": str}],
+   "notes": [str],
+   "advice": str}
+
+What to do about a finding
+  new-kept   write the tool in the project's main language
+  new-logic  put the new logic there and call it, or move a separate job out of the script
+  size       move a part out of the file
+  An exception goes into growstop.toml as a change of its own: the version on the target branch decides.

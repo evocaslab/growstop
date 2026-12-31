@@ -1,0 +1,4 @@
+# growstop keeps no data: it reads a git checkout and prints.
+version: 1
+stateless: true
+reason: "a command-line tool that reads a git checkout and writes nothing"

@@ -1,0 +1,8 @@
+# A light kit (HQ practices/branding.md): `brandforge build` draws the mark from the name and the colour, so it needs no
+# drawing. A mark of its own comes later: `brandforge upgrade` (../docs/brand.md).
+schema: 1
+profile: cli
+name: "growstop"
+tagline: "Refuses new logic in scripts that should be split or ported."
+mark:
+  colour: "#9A3412"

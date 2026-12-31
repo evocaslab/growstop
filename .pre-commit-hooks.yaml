@@ -1,0 +1,7 @@
+- id: growstop
+  name: growstop
+  description: Refuse new logic in scripts that should be split or ported
+  entry: growstop check
+  language: rust
+  pass_filenames: false
+  always_run: true
