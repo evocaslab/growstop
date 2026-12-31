@@ -32,7 +32,7 @@ clap = { version = "4.6", features = ["derive"] }
 # Path patterns of the limits and the exceptions.
 globset = "0.4"
 # The day an exception ends.
-jiff = "0.2"
+jiff = "1.1"
 regex = "1"
 serde = { version = "1", features = ["derive"] }
 # `--format json`.
