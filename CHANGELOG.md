@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0 - 2027-01-01
 
 - `growstop check`: the rules `new-kept`, `new-logic` and `size`, configured by `growstop.toml`, with text and `--json`
   output.
