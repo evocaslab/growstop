@@ -57,7 +57,7 @@ fn main() -> ExitCode {
         }
     };
     let today = jiff::Timestamp::now()
-        .to_zoned(jiff::tz::TimeZone::UTC)
+        .to_zoned_datetime(jiff::tz::TimeZone::UTC)
         .date();
     let shown = rules::check(&root, &base, today).and_then(|report| {
         let text = if json {
