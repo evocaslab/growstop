@@ -55,4 +55,6 @@ flowchart TB
 - The configuration comes from the target branch when it has one (`a_change_cannot_excuse_itself`).
 - What a merge of the target brings in is never held against the change (`what_a_merge_of_the_target_brings_is_not_ours`).
 - The checkout's git configuration cannot start a command (`a_hostile_checkout_runs_nothing`).
+- Only `src/git.rs` starts a program or reads a file (`only_git_rs_starts_programs_and_reads_files`), and nothing uses
+  the network (`nothing_uses_the_network`).
 - The tool writes nothing. No test proves this one.
