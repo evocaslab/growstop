@@ -31,5 +31,6 @@ this repository wants instead. 2: the check could not be done; that is not a pas
 - `new-logic`: put the new logic into the main language and call it, or move a separate job out of the script.
 - `size`: move a part out of the file.
 
-Do not edit `growstop.toml` in the same change: the version on the target branch decides. When a script really has to
+Do not edit `growstop.toml` in the same change: the version on the target branch decides
+(the checkout's file only while the target has none). When a script really has to
 be one, propose the exception with its reason as a change of its own.
