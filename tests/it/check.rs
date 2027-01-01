@@ -162,8 +162,9 @@ fn a_script_that_already_ran_on_a_timer_is_not_new_as_a_tool() {
         ("tick.sh", "echo hi\n"),
         ("tick.service", "ExecStart=/x/tick.sh\n"),
     ]);
-    let more: String = (0..11).map(|n| format!("echo {n}\n")).collect();
-    repo.commit(&[("tick.sh", &format!("echo hi\n{more}"))]);
+    let eleven_more =
+        "echo 0\necho 1\necho 2\necho 3\necho 4\necho 5\necho 6\necho 7\necho 8\necho 9\necho 10\n";
+    repo.commit(&[("tick.sh", &format!("echo hi\n{eleven_more}"))]);
     assert_eq!(repo.refused(), []);
 }
 
