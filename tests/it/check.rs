@@ -157,6 +157,17 @@ fn state_a_timer_and_tests_make_a_tool() {
 }
 
 #[test]
+fn a_script_that_already_ran_on_a_timer_is_not_new_as_a_tool() {
+    let repo = Repo::new(&[
+        ("tick.sh", "echo hi\n"),
+        ("tick.service", "ExecStart=/x/tick.sh\n"),
+    ]);
+    let more: String = (0..11).map(|n| format!("echo {n}\n")).collect();
+    repo.commit(&[("tick.sh", &format!("echo hi\n{more}"))]);
+    assert_eq!(repo.refused(), []);
+}
+
+#[test]
 fn every_test_name_of_a_script_counts_as_tests() {
     for test in [
         "test_a.py",
