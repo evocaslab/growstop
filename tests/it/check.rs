@@ -454,3 +454,48 @@ fn invalid_script_regex_in_config_is_an_error() {
     let err = check(repo.path(), "main", today).unwrap_err();
     assert!(err.to_string().contains("scripts.tests"), "{err}");
 }
+
+#[test]
+fn invalid_glob_in_config_is_an_error() {
+    let repo = Repo::new(&[]);
+    for config in [
+        "[[size]]\npath = \"[\"\nmax_lines = 10\n",
+        "[[exception]]\npath = \"[\"\nreason = \"vendored\"\n",
+    ] {
+        repo.commit(&[("growstop.toml", config)]);
+        let err = check(repo.path(), "main", date(2030, 1, 15)).unwrap_err();
+        assert!(err.to_string().contains("growstop.toml: "), "{err}");
+    }
+}
+
+/// Takes the read permission away. Such a file can still be listed and measured, not read.
+#[cfg(unix)]
+fn lock(repo: &Repo, name: &str) {
+    use std::os::unix::fs::PermissionsExt as _;
+    let none = std::fs::Permissions::from_mode(0o0);
+    std::fs::set_permissions(repo.path().join(name), none).unwrap();
+}
+
+#[cfg(unix)]
+#[test]
+fn unreadable_changed_file_is_an_error() {
+    let repo = Repo::new(&[("notes.txt", "a\n")]);
+    // A new size, so git lists the change without reading the file.
+    repo.write("notes.txt", "a longer text\n");
+    lock(&repo, "notes.txt");
+    let err = check(repo.path(), "main", date(2030, 1, 15)).unwrap_err();
+    assert!(err.to_string().contains("cannot read notes.txt"), "{err}");
+}
+
+#[cfg(unix)]
+#[test]
+fn unreadable_tracked_file_stops_the_search_for_callers() {
+    let repo = Repo::new(&[("notes.txt", "a\n")]);
+    // Not a change, so only the search of the whole repo for a new script's callers reads it.
+    repo.git(&["update-index", "--assume-unchanged", "notes.txt"]);
+    lock(&repo, "notes.txt");
+    repo.write("tool.py", "print(1)\n");
+    repo.git(&["add", "tool.py"]);
+    let err = check(repo.path(), "main", date(2030, 1, 15)).unwrap_err();
+    assert!(err.to_string().contains("cannot read notes.txt"), "{err}");
+}
