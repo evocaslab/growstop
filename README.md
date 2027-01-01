@@ -58,7 +58,7 @@ repos:
   grows into a tool. A file made of code that the same change removed elsewhere is a split and passes.
 - `new-logic`: a script of more than 300 lines gets at most 10 lines of new logic per change, also when something else
   was deleted. Blank lines, comments, docstrings, moved code and a rewrite of the same length are not counted.
-- `size`: a file over its `[[size]]` limit may only shrink. There is no limit until you set one.
+- `size`: a file over its `[[size]]` limit may not grow. There is no limit until you set one.
 
 Tests and generated files are left out of the first two; generated files of all three.
 
