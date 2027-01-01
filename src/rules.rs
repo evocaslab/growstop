@@ -8,7 +8,7 @@ use serde::Serialize;
 use crate::Result;
 use crate::config::{Checked, FILE};
 use crate::git::{Change, Repo};
-use crate::kept::{Uses, is_script};
+use crate::kept::{Uses, has_extension, is_script};
 use crate::logic::{Moved, added, units};
 
 /// Which rule refused a file.
@@ -211,11 +211,20 @@ fn kept(
     if let Some(err) = read_err {
         return Err(err);
     }
+    // A script that a timer ran before this change was a kept tool then, like one with state.
+    let mut units_at_target = Vec::new();
+    for unit in all.iter().filter(|path| has_extension(path, &rules.units)) {
+        if let Some(text) = repo.at_target(unit)? {
+            units_at_target.push((unit.as_str(), text));
+        }
+    }
+    let timed = Uses::find(config, &names, units_at_target.into_iter());
     let mut found = Vec::new();
     for file in scripts {
         let path = &file.change.path;
         let reasons = uses.reasons(config, path, &file.text);
-        if reasons.is_empty() {
+        let was_timed = !file.before.is_empty() && !timed.reasons(config, path, "").is_empty();
+        if reasons.is_empty() || was_timed {
             continue;
         }
         let new = units(&file.text);

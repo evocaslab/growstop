@@ -19,7 +19,7 @@ fn name_of(path: &str) -> &str {
     path.rsplit('/').next().unwrap_or(path)
 }
 
-fn has_extension(path: &str, list: &[String]) -> bool {
+pub(crate) fn has_extension(path: &str, list: &[String]) -> bool {
     Path::new(path)
         .extension()
         .is_some_and(|ext| list.iter().any(|known| ext == known.as_str()))

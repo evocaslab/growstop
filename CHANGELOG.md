@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `new-kept` no longer refuses a change to a short script that a timer already ran on the target branch.
 - `new-logic` no longer charges a moved function because a rewritten one used up its lines first.
 - `new-kept` counts `a_test.py`, `a_tests.py` and `a.test.py` as tests of `a.py`, not only `test_a.py`.
 - `growstop check` resolves `--root` to the repository top-level, so running from a subdirectory checks the repository
