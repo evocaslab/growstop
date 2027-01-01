@@ -1,7 +1,7 @@
 //! What git knows of a change: the target, the files that differ and their text before.
 
 use std::collections::HashMap;
-use std::io::Write as _;
+use std::io::{ErrorKind, Write as _};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
@@ -35,16 +35,18 @@ impl Repo {
     ///
     /// When git fails, or the two share no commit.
     pub fn open(root: &Path, target: &str) -> Result<Self> {
+        let top = git(root, &["rev-parse", "--show-toplevel"])?;
+        let top = PathBuf::from(top.trim());
         let commit = format!("{target}^{{commit}}");
         let tip = git(
-            root,
+            &top,
             &["rev-parse", "--verify", "--end-of-options", &commit],
         )?
         .trim()
         .to_owned();
-        let fork = git(root, &["merge-base", &tip, "HEAD"])?.trim().to_owned();
-        let merging = git(root, &["rev-parse", "--git-path", "MERGE_HEAD"])?;
-        let merging = std::fs::read_to_string(root.join(merging.trim())).unwrap_or_default();
+        let fork = git(&top, &["merge-base", &tip, "HEAD"])?.trim().to_owned();
+        let merging = git(&top, &["rev-parse", "--git-path", "MERGE_HEAD"])?;
+        let merging = std::fs::read_to_string(top.join(merging.trim())).unwrap_or_default();
         let mut bases = vec![fork];
         for base in std::iter::once(tip.clone()).chain(merging.lines().map(str::to_owned)) {
             if !bases.contains(&base) {
@@ -52,7 +54,7 @@ impl Repo {
             }
         }
         Ok(Self {
-            root: root.to_owned(),
+            root: top,
             tip,
             bases,
         })
@@ -111,16 +113,27 @@ impl Repo {
     }
 
     /// The text of a file in the checkout; none for a link, a folder or a file that is gone.
-    #[must_use]
-    pub fn now(&self, path: &str) -> Option<String> {
-        let path = self.root.join(path);
-        let kind = std::fs::symlink_metadata(&path).ok()?;
-        let bytes = if kind.is_file() {
-            std::fs::read(&path).ok()?
-        } else {
-            return None;
+    ///
+    /// # Errors
+    ///
+    /// When the file cannot be read.
+    pub fn now(&self, path: &str) -> Result<Option<String>> {
+        let full = self.root.join(path);
+        let err = |e| Error::new(format!("cannot read {path}: {e}"));
+        let kind = match std::fs::symlink_metadata(&full) {
+            Ok(kind) => kind,
+            Err(e) => {
+                if matches!(e.kind(), ErrorKind::NotFound | ErrorKind::NotADirectory) {
+                    return Ok(None);
+                }
+                return Err(err(e));
+            }
         };
-        Some(String::from_utf8_lossy(&bytes).into_owned())
+        if !kind.is_file() {
+            return Ok(None);
+        }
+        let bytes = std::fs::read(&full).map_err(err)?;
+        Ok(Some(String::from_utf8_lossy(&bytes).into_owned()))
     }
 
     /// The text of a file at the tip of the branch the change lands on.
@@ -230,17 +243,23 @@ fn command(root: &Path, args: &[&str]) -> Command {
 /// The settings that switch off every filter command of the checkout's configuration.
 fn filters_off(root: &Path) -> Result<Vec<String>> {
     let names = git(root, &["config", "--list", "--name-only", "-z"])?;
-    Ok(names
-        .split('\0')
-        .filter(|name| name.starts_with("filter."))
-        .map(|name| {
-            if name.ends_with(".required") {
-                format!("{name}=false")
-            } else {
-                format!("{name}=")
-            }
-        })
-        .collect())
+    let mut off = Vec::new();
+    for name in names.split('\0') {
+        if !name.starts_with("filter.") {
+            continue;
+        }
+        if name.contains('=') {
+            let msg = "a filter name containing '=' cannot be disabled with -c";
+            return Err(Error::new(msg));
+        }
+        let setting = if name.ends_with(".required") {
+            format!("{name}=false")
+        } else {
+            format!("{name}=")
+        };
+        off.push(setting);
+    }
+    Ok(off)
 }
 
 fn git(root: &Path, args: &[&str]) -> Result<String> {

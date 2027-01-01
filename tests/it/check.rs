@@ -353,3 +353,92 @@ fn a_hostile_checkout_runs_nothing() {
     assert_eq!(repo.refused(), []);
     assert!(!mark.exists());
 }
+
+#[test]
+fn checking_from_a_subdirectory_checks_the_whole_repo() {
+    let repo = Repo::new(&[("sub/keep.txt", "x\n"), ("growstop.toml", SIZE)]);
+    let big_rs = "x\n".repeat(6);
+    repo.commit(&[("sub/a.py", "open('x.db')\n"), ("big.rs", &big_rs)]);
+    let sub = repo.path().join("sub");
+    let report = check(&sub, "main", date(2030, 1, 15)).unwrap();
+    let refused: Vec<(String, Rule)> = report
+        .findings
+        .into_iter()
+        .map(|found| (found.path, found.rule))
+        .collect();
+    let expected = [
+        ("big.rs".to_owned(), Rule::Size),
+        ("sub/a.py".to_owned(), Rule::NewKept),
+    ];
+    assert_eq!(refused, expected);
+}
+
+#[test]
+fn a_filter_name_with_equals_cannot_run_a_command() {
+    let repo = Repo::new(&[("a.py", "a = 1\n"), (".gitattributes", "*.py filter=a=b\n")]);
+    let mark = repo.path().join("ran");
+    let run = format!("touch {}; cat", mark.display());
+    repo.git(&["config", "filter.a=b.clean", &run]);
+    std::fs::write(repo.path().join("a.py"), "b = 2\n").unwrap();
+    let _ = std::fs::remove_file(&mark);
+    assert!(check(repo.path(), "main", date(2030, 1, 15)).is_err());
+    assert!(!mark.exists());
+}
+
+#[cfg(unix)]
+#[test]
+fn unreadable_config_is_not_silently_ignored() {
+    use std::fs::{Permissions, set_permissions};
+    use std::os::unix::fs::PermissionsExt as _;
+
+    let repo = Repo::new(&[]);
+    repo.write("growstop.toml", "");
+    let config = repo.path().join("growstop.toml");
+    let mode = Permissions::from_mode;
+    set_permissions(&config, mode(0o000)).unwrap();
+    let unreadable = std::fs::read(&config).is_err();
+    let outcome = check(repo.path(), "main", date(2030, 1, 15));
+    set_permissions(&config, mode(0o644)).unwrap();
+    if unreadable {
+        assert!(outcome.is_err());
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn a_path_with_a_line_break_is_an_error() {
+    let repo = Repo::new(&[]);
+    repo.commit(&[("a\nb.py", "x = 1\n")]);
+    let err = check(repo.path(), "main", date(2030, 1, 15)).unwrap_err();
+    assert!(err.to_string().contains("line break"), "{err}");
+}
+
+#[test]
+fn unrelated_histories_are_an_error() {
+    let repo = Repo::new(&[]);
+    repo.git(&["switch", "-q", "--orphan", "other"]);
+    repo.commit(&[("a.py", "x = 1\n")]);
+    let err = check(repo.path(), "main", date(2030, 1, 15)).unwrap_err();
+    assert!(err.to_string().contains("merge-base"), "{err}");
+}
+
+#[test]
+fn invalid_exception_until_date_is_an_error() {
+    let repo = Repo::new(&[]);
+    let config = "[[exception]]\npath = \"a.py\"\nreason = \"vendored\"\nuntil = \"2030-02-30\"\n";
+    repo.commit(&[("growstop.toml", config)]);
+    let err = check(repo.path(), "main", date(2030, 1, 15)).unwrap_err();
+    assert!(err.to_string().contains("until of a.py"), "{err}");
+}
+
+#[test]
+fn invalid_script_regex_in_config_is_an_error() {
+    let repo = Repo::new(&[]);
+    let today = date(2030, 1, 15);
+    repo.commit(&[("growstop.toml", "[scripts]\nstate = \"[\"\n")]);
+    let err = check(repo.path(), "main", today).unwrap_err();
+    assert!(err.to_string().contains("scripts.state"), "{err}");
+    repo.commit(&[("growstop.toml", "[scripts]\ntests = \"(\"\n")]);
+    let err = check(repo.path(), "main", today).unwrap_err();
+    assert!(err.to_string().contains("scripts.tests"), "{err}");
+}

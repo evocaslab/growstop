@@ -3,6 +3,11 @@
 ## Unreleased
 
 - `new-kept` counts `a_test.py`, `a_tests.py` and `a.test.py` as tests of `a.py`, not only `test_a.py`.
+- `growstop check` resolves `--root` to the repository top-level, so running from a subdirectory checks the repository
+  instead of skipping changed files.
+- `growstop check` fails with an error when the checkout configures a git filter whose name contains `=`, or when a
+  checkout file cannot be read.
+- `new-logic` no longer treats `name() (` as an unclosed shell function that swallows following functions.
 
 ## 0.1.0 - 2027-01-01
 
