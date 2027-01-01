@@ -35,7 +35,8 @@ This comes from each project's README and releases; the tools were not run.
 
 - **The target branch is the baseline.** There is no file of recorded sizes to update, merge or raise by hand.
 - **The configuration is read from the target branch.** A change that adds its own exception is still refused; the
-  exception lands first, as a change of its own that somebody can judge.
+  exception lands first, as a change of its own that somebody can judge. The one case is the change that adds the first
+  `growstop.toml`: the target has none yet, so that file decides.
 - **One number for a fix.** New lines are added up over the whole script, so cutting new logic into small functions does
   not hide it.
 - **An unknown answer is not a pass.** No branch, a broken configuration or a failing git ends with exit code 2.

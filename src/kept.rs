@@ -82,6 +82,16 @@ impl Uses {
         found
     }
 
+    /// Whether a test file is named after the script: `test_a.py`, `a_test.py`, `a_tests.py` or `a.test.py`.
+    fn tested(&self, name: &str) -> bool {
+        let (stem, ext) = name.rsplit_once('.').unwrap_or((name, ""));
+        self.tests.contains(&format!("test_{name}"))
+            || (!ext.is_empty()
+                && ["_test", "_tests", ".test"]
+                    .iter()
+                    .any(|mark| self.tests.contains(&format!("{stem}{mark}.{ext}"))))
+    }
+
     /// Why a script is a kept tool; empty for glue, and for a lone one that nothing uses.
     #[must_use]
     pub fn reasons(&self, config: &Checked, path: &str, text: &str) -> Vec<String> {
@@ -118,7 +128,7 @@ impl Uses {
         if others > 0 {
             found.push(format!("other files that call it: {others}"));
         }
-        if long && self.tests.contains(&format!("test_{}", name_of(path))) {
+        if long && self.tested(name_of(path)) {
             found.push("has tests".to_owned());
         }
         found

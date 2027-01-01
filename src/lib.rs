@@ -8,7 +8,8 @@
 //!   longer. A small fix, a short call and moved code pass.
 //! - [`rules::Rule::Size`]: a file past its limit may only shrink.
 //!
-//! The configuration, exceptions included, is read from the target branch: a change cannot excuse itself.
+//! The configuration, exceptions included, is read from the target branch: a change cannot excuse itself. While the
+//! target has no `growstop.toml`, the checkout's file is read.
 
 pub mod config;
 pub mod git;

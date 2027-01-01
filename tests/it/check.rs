@@ -157,6 +157,20 @@ fn state_a_timer_and_tests_make_a_tool() {
 }
 
 #[test]
+fn every_test_name_of_a_script_counts_as_tests() {
+    for test in [
+        "test_a.py",
+        "tests/a_test.py",
+        "tests/a_tests.py",
+        "a.test.py",
+    ] {
+        let repo = Repo::new(&[]);
+        repo.commit(&[("a.py", &function("a", 60)), (test, "run()\n")]);
+        assert_eq!(repo.refused(), one("a.py", Rule::NewKept), "{test}");
+    }
+}
+
+#[test]
 fn glue_that_becomes_a_tool_is_refused() {
     let repo = Repo::new(&[("a.py", "run()\n"), ("run.just", "x:\n  a.py\n")]);
     repo.commit(&[("a.py", &(function("a", 60) + "run()\n"))]);

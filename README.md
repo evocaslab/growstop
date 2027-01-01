@@ -54,7 +54,7 @@ repos:
 ## The three rules
 
 - `new-kept`: a new Python or shell file is refused when it is a kept tool: it keeps state, a timer or a gate runs it,
-  another file calls it, or it has tests. A script under 50 lines without state or a timer is glue and passes, until it
+  another file calls it, or it has tests (for `a.py`: `test_a.py`, `a_test.py`, `a_tests.py` or `a.test.py`). A script under 50 lines without state or a timer is glue and passes, until it
   grows into a tool. A file made of code that the same change removed elsewhere is a split and passes.
 - `new-logic`: a script of more than 300 lines gets at most 10 lines of new logic per change, also when something else
   was deleted. Blank lines, comments, docstrings, moved code and a rewrite of the same length are not counted.
@@ -75,6 +75,7 @@ max_lines = 300   # longer gets no new logic
 fix_lines = 10    # new lines that still count as a fix
 split_lines = 30  # new lines a split may add beside the code it moves
 
+# `size` and `exception` are empty by default; the two entries below are examples
 [[size]]
 path = "**/*.rs"  # the last match wins
 max_lines = 800
@@ -89,7 +90,8 @@ until = "2027-06-30"  # optional, the last day it holds
 [src/config.rs](src/config.rs) documents each with its default.
 
 The version of this file on the target branch decides. A change that edits it is checked by the old one, so an exception
-lands before the change that needs it.
+lands before the change that needs it. While the target branch has no `growstop.toml`, the checkout's own file decides,
+exceptions included: review the change that adds it with that in mind.
 
 ## Develop
 

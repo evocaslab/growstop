@@ -21,4 +21,5 @@ What to do about a finding
   new-kept   write the tool in the project's main language
   new-logic  put the new logic there and call it, or move a separate job out of the script
   size       move a part out of the file
-  An exception goes into growstop.toml as a change of its own: the version on the target branch decides.
+  An exception goes into growstop.toml as a change of its own: the version on the target branch decides
+  (while the target has no growstop.toml, the checkout's file decides).
