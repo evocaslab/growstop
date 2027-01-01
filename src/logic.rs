@@ -11,10 +11,8 @@ use regex::Regex;
 
 /// A shell function needs its brace on the same line: `name()` alone is a call in Python.
 static DEF: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(
-        r"^\s*(?:async\s+)?def\s+(\w+)|^\s*(?:function\s+([\w:.-]+)|([\w:.-]+)\s*\(\)\s*\{)",
-    )
-    .expect("a constant pattern")
+    Regex::new(r"^\s*(?:async\s+)?def\s+(\w+)|^\s*(?:function\s+([\w:.-]+)|([\w:.-]+)\s*\(\)\s*\{)")
+        .expect("a constant pattern")
 });
 
 /// The name of the code outside of functions.

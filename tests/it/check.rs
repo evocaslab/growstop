@@ -375,10 +375,7 @@ fn checking_from_a_subdirectory_checks_the_whole_repo() {
 
 #[test]
 fn a_filter_name_with_equals_cannot_run_a_command() {
-    let repo = Repo::new(&[
-        ("a.py", "a = 1\n"),
-        (".gitattributes", "*.py filter=a=b\n"),
-    ]);
+    let repo = Repo::new(&[("a.py", "a = 1\n"), (".gitattributes", "*.py filter=a=b\n")]);
     let mark = repo.path().join("ran");
     let run = format!("touch {}; cat", mark.display());
     repo.git(&["config", "filter.a=b.clean", &run]);
