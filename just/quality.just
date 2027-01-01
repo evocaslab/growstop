@@ -26,8 +26,8 @@ q-fast: q-fmt
 # needs.yaml is valid and the README needs table is current.
 [group('quality')]
 q-needs:
-    uvx --from evocaslab-needs==0.1.2 needs lint
-    uvx --from evocaslab-needs==0.1.2 needs render --check
+    uvx --from evocaslab-needs==0.2.0 needs lint
+    uvx --from evocaslab-needs==0.2.0 needs render --check
 
 # Audit the GitHub workflows and dependabot.yml with zizmor (offline audits unless GH_TOKEN is set).
 [group('quality')]
