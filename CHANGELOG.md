@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `new-logic` no longer charges a moved function because a rewritten one used up its lines first.
 - `new-kept` counts `a_test.py`, `a_tests.py` and `a.test.py` as tests of `a.py`, not only `test_a.py`.
 - `growstop check` resolves `--root` to the repository top-level, so running from a subdirectory checks the repository
   instead of skipping changed files.

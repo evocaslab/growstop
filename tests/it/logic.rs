@@ -37,6 +37,13 @@ fn a_method_is_a_unit_of_its_own() {
 }
 
 #[test]
+fn a_unit_that_did_not_grow_leaves_moved_lines_for_the_one_that_did() {
+    let old = "def alpha():\n    x()\n    y()\ndef beta():\n    one()\n    two()\n";
+    let new = "def alpha():\n    one()\n    two()\ndef gamma():\n    one()\n    two()\n";
+    assert_eq!(total(old, new), 1, "only the def line of gamma is new");
+}
+
+#[test]
 fn moves_renames_and_same_length_rewrites_are_free() {
     let old = "def a():\n    one()\n    two()\n    three()\n";
     assert_eq!(

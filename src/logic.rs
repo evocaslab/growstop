@@ -145,6 +145,10 @@ pub fn added(old: &Units, new: &Units, moved: &mut Moved) -> Vec<(String, usize)
     let mut found = Vec::new();
     for (name, lines) in new {
         let before = old.get(name).map_or(&[][..], Vec::as_slice);
+        // A unit that did not grow gains nothing, so it must not use up the moved lines of another.
+        if lines.len() <= before.len() {
+            continue;
+        }
         let novel = missing(lines, before)
             .into_iter()
             .filter(|line| !moved.take(line))
