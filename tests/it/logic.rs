@@ -60,3 +60,13 @@ fn a_new_function_counts_although_another_was_deleted() {
         4
     );
 }
+
+#[test]
+fn a_parenthesis_after_empty_parens_does_not_swallow_following_functions() {
+    let shell = "a() (\n  echo one\n)\nb() {\n  echo two\n}\n";
+    let found = units(shell);
+    assert_eq!(found["b"], ["b() {", "echo two", "}"]);
+    let py = "factory()(x).run()\ndef real():\n    return 1\n";
+    let found = units(py);
+    assert_eq!(found["real"], ["def real():", "return 1"]);
+}

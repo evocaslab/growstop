@@ -69,7 +69,7 @@ struct File<'a> {
 /// When git or the configuration cannot be read: an unknown answer is never a pass.
 pub fn check(root: &Path, target: &str, today: Date) -> Result<Report> {
     let repo = Repo::open(root, target)?;
-    let own = repo.now(FILE);
+    let own = repo.now(FILE)?;
     let landed = repo.at_target(FILE)?;
     let mut report = Report::default();
     if landed.is_some() && landed != own {
@@ -89,7 +89,7 @@ pub fn check(root: &Path, target: &str, today: Date) -> Result<Report> {
         let text = if change.deleted {
             None
         } else {
-            repo.now(&change.path)
+            repo.now(&change.path)?
         };
         if let Some(first) = old
             .first()
@@ -196,10 +196,21 @@ fn kept(
         .map(|file| file.change.path.as_str())
         .collect();
     let all = repo.files()?;
+    let mut read_err = None;
     let texts = all
         .iter()
-        .filter_map(|path| repo.now(path).map(|text| (path.as_str(), text)));
+        .map_while(|path| match repo.now(path) {
+            Ok(text) => Some(text.map(|text| (path.as_str(), text))),
+            Err(err) => {
+                read_err = Some(err);
+                None
+            }
+        })
+        .flatten();
     let uses = Uses::find(config, &names, texts);
+    if let Some(err) = read_err {
+        return Err(err);
+    }
     let mut found = Vec::new();
     for file in scripts {
         let path = &file.change.path;
